@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JastipKu - Kelola Usaha Jasa Titip Tanpa Ribet</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter','sans-serif'],
+        heading: ['Poppins','sans-serif'],
+      },
+      colors: {
+        pink: { DEFAULT:'#EC4899',50:'#FDF2F8',100:'#FCE7F3',200:'#FBCFE8',300:'#F9A8D4',400:'#F472B6',500:'#EC4899',600:'#DB2777',700:'#BE185D',800:'#9D174D',900:'#831843'},
+        navy: { DEFAULT:'#1E3A8A',50:'#EFF6FF',100:'#DBEAFE',200:'#BFDBFE',300:'#93C5FD',400:'#60A5FA',500:'#3B82F6',600:'#2563EB',700:'#1D4ED8',800:'#1E40AF',900:'#1E3A8A',950:'#172554'},
+      }
+    }
+  }
+}
+</script>
+<style>
+  *{-webkit-tap-highlight-color:transparent}
+  body{font-family:'Inter',sans-serif;background:#F8FAFC;color:#0F172A}
+  h1,h2,h3,h4,h5,h6{font-family:'Poppins',sans-serif}
+  .gradient-pink-navy{background:linear-gradient(135deg,#EC4899 0%,#1E3A8A 100%)}
+  .gradient-pink-light{background:linear-gradient(135deg,#FDF2F8 0%,#FFFFFF 100%)}
+  .card-shadow{box-shadow:0 1px 3px rgba(0,0,0,0.08),0 1px 2px rgba(0,0,0,0.04)}
+  .card-shadow-lg{box-shadow:0 10px 30px rgba(0,0,0,0.08),0 4px 12px rgba(0,0,0,0.04)}
+  .scrollbar-hide::-webkit-scrollbar{display:none}
+  .scrollbar-hide{-ms-overflow-style:none;scrollbar-width:none}
+  .modal-enter{animation:slideUp .3s ease-out}
+  @keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .page-enter{animation:fadeIn .25s ease-out}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .pulse-dot{animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+  input,select,textarea{outline:none}
+  input:focus,select:focus,textarea:focus{box-shadow:0 0 0 2px #EC4899}
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- ============ APP ROOT ============ -->
+<div id="app"></div>
+
+<!-- ============ TEMPLATES (hidden) ============ -->
+<template id="tpl-landing">
+  <div class="min-h-screen">
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl gradient-pink-navy flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+          </div>
+          <span class="font-heading font-bold text-lg text-navy-900">Jastip<span class="text-pink-500">Ku</span></span>
+        </div>
+        <button onclick="goto('dashboard')" class="px-4 py-2 bg-navy-900 text-white rounded-xl text-sm font-medium hover:bg-navy-800 transition">Buka Dashboard</button>
+      </div>
+    </header>
+    <section class="relative overflow-hidden">
+      <div class="absolute inset-0 gradient-pink-light"></div>
+      <div class="relative max-w-6xl mx-auto px-4 py-16 md:py-24">
+        <div class="text-center max-w-2xl mx-auto">
+          <div class="inline-flex items-center gap-2 px-3 py-1 bg-pink-100 text-pink-700 rounded-full text-xs font-medium mb-6">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            Mobile First · Kelola dari HP
+          </div>
+          <h1 class="font-heading text-4xl md:text-6xl font-bold text-navy-900 leading-tight mb-4">
+            Kelola Usaha <span class="text-pink-500">Jasa Titip</span><br/>Tanpa Excel Lagi
+          </h1>
+          <p class="text-slate-600 text-lg mb-8">Hitung harga otomatis, tracking barang real-time, WA blast ke customer. Semua dalam satu aplikasi. Gak perlu nanya "udah nyampe mana kak?" lagi.</p>
+          <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button onclick="goto('dashboard')" class="px-6 py-3 bg-pink-500 text-white rounded-xl font-medium hover:bg-pink-600 transition flex items-center justify-center gap-2">
+              Mulai Kelola Trip
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </button>
+            <button onclick="goto('po/sg-okt-2026')" class="px-6 py-3 bg-white border border-slate-200 text-navy-900 rounded-xl font-medium hover:bg-slate-50 transition">Coba Form PO Customer</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="max-w-6xl mx-auto px-4 py-16">
+      <h2 class="font-heading text-2xl md:text-3xl font-bold text-center text-navy-900 mb-12">Fitur Lengkap, Gak Pake Ribet</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="landing-features"></div>
+    </section>
+    <section class="bg-navy-900 py-16">
+      <div class="max-w-6xl mx-auto px-4">
+        <h2 class="font-heading text-2xl md:text-3xl font-bold text-center text-white mb-12">Cara Kerja JastipKu</h2>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8" id="landing-steps"></div>
+      </div>
+    </section>
+    <section class="max-w-6xl mx-auto px-4 py-16">
+      <div class="bg-gradient-to-r from-pink-500 to-navy-900 rounded-3xl p-8 md:p-12 text-center">
+        <h2 class="font-heading text-2xl md:text-3xl font-bold text-white mb-4">Siap Upgrade Usaha Jastip Kamu?</h2>
+        <p class="text-pink-100 mb-8 max-w-xl mx-auto">Gabung ratusan jastip owner yang udah gak pake Excel untuk kelola orderan.</p>
+        <button onclick="goto('dashboard')" class="inline-flex items-center gap-2 px-8 py-3 bg-white text-navy-900 rounded-xl font-medium hover:bg-slate-100 transition">
+          Buka Dashboard Sekarang
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </button>
+      </div>
+    </section>
+    <footer class="border-t border-slate-200 py-8">
+      <div class="max-w-6xl mx-auto px-4 text-center text-sm text-slate-500">© 2026 JastipKu. Made with 💕 for Jastip Owners.</div>
+    </footer>
+  </div>
+</template>
+
+<!-- ============ JS APP ============ -->
+<script>
+/* ============================================================
+   JastipKu Single File App
+   ============================================================ */
+
+// ---------- Utility ----------
+const $ = (s, p = document) => p.querySelector(s);
+const $$ = (s, p = document) => [...p.querySelectorAll(s)];
+const fmtRP = v => 'Rp ' + (v || 0).toLocaleString('id-ID');
+const fmtNum = v => (v || 0).toLocaleString('id-ID');
+const fmtDate = d => new Date(d).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' });
+const uid = () => 'id-' + Math.random().toString(36).slice(2, 9);
+
+const statusTripLabel = s => ({open:'Open PO',closed:'Closed PO',belanja:'Jastip Belanja',packing:'Packing',kirim:'Ready Kirim',selesai:'Selesai'}[s] || s);
+const statusTripColor = s => ({
+  open:'bg-green-100 text-green-700 border-green-200',
+  closed:'bg-yellow-100 text-yellow-700 border-yellow-200',
+  belanja:'bg-blue-100 text-blue-700 border-blue-200',
+  packing:'bg-purple-100 text-purple-700 border-purple-200',
+  kirim:'bg-pink-100 text-pink-700 border-pink-200',
+  selesai:'bg-gray-100 text-gray-700 border-gray-200'
+}[s] || 'bg-gray-100 text-gray-700');
+const statusOrderLabel = s => ({po:'PO Diterima',dp_lunas:'DP Lunas',dibeli:'Sudah Dibeli',packing:'Sedang Packing',dikirim:'Sudah Dikirim',selesai:'Diterima Customer'}[s] || s);
+const statusOrderColor = s => ({
+  po:'bg-yellow-100 text-yellow-700 border-yellow-200',
+  dp_lunas:'bg-blue-100 text-blue-700 border-blue-200',
+  dibeli:'bg-purple-100 text-purple-700 border-purple-200',
+  packing:'bg-indigo-100 text-indigo-700 border-indigo-200',
+  dikirim:'bg-pink-100 text-pink-700 border-pink-200',
+  selesai:'bg-green-100 text-green-700 border-green-200'
+}[s] || 'bg-gray-100 text-gray-700');
+const statusOrderStep = s => ({po:0,dp_lunas:1,dibeli:2,packing:3,dikirim:4,selesai:5}[s] ?? 0);
+
+// ---------- Calculate Order ----------
+function calcOrder(input) {
+  const harga_idr = input.harga_luar * input.rate;
+  const subtotal_qty = harga_idr * input.qty;
+  const fee = Math.round(subtotal_qty * (input.fee_persen / 100));
+  const subtotal = subtotal_qty + fee;
+  const ppn = input.usePpn ? Math.round(subtotal * 0.11) : 0;
+  const asuransi = input.useAsuransi ? input.asuransi_nominal : 0;
+  const ongkir = input.ongkir;
+  const total = subtotal + ppn + asuransi + ongkir;
+  const dp = Math.round(total * 0.5);
+  const pelunasan = total - dp;
+  return { harga_idr, subtotal_qty, fee, subtotal, ppn, asuransi, ongkir, total, dp, pelunasan };
+}
+
+// ---------- WA Templates ----------
+const WA_TEMPLATES = [
+  { key:'po_diterima', label:'PO Diterima', template:'Hai Kak {nama},\n\nPO order #{kode_order} untuk trip {trip_nama} sudah diterima ya kak! 🎉\n\nProduk: {produk}\nTotal: Rp {total}\nDP 50%: Rp {dp}\n\nSilakan bayar DP sebelum lock PO. Link bayar: {link_bayar}\n\nTerima kasih! 💕' },
+  { key:'dp_lunas', label:'DP Lunas', template:'Hai Kak {nama},\n\nDP untuk order #{kode_order} sudah kami terima. PO kakak sudah terkunci! ✅\n\nBarang akan kami beli saat trip {trip_nama} berlangsung. Info update akan dikirim otomatis ya kak.\n\nTerima kasih! 💕' },
+  { key:'barang_dibeli', label:'Barang Dibeli', template:'Hai Kak {nama},\n\nGood news! Barang order #{kode_order} sudah berhasil dibeli di {negara}! 🛍️\n\nProduk: {produk}\n\nLihat foto struk di sini: {link_tracking}\n\nSabar ya kak, lagi tunggu packing & pengiriman. 💕' },
+  { key:'resi_keluar', label:'Resi Keluar', template:'Hai Kak {nama},\n\nBarang order #{kode_order} sudah dikirim! 📦\n\nNo Resi: {resi}\nLacak di: {link_resi}\n\nDetail order: {link_tracking}\n\nTerima kasih sudah menggunakan JastipKu! 💕' },
+  { key:'tagihan_dp', label:'Tagihan DP', template:'Hai Kak {nama},\n\nMengingatkan ya kak, DP order #{kode_order} jatuh tempo besok. Mohon segera lakukan pembayaran agar PO tidak batal. 🙏\n\nTotal DP: Rp {dp}\nLink bayar: {link_bayar}\n\nTerima kasih! 💕' },
+  { key:'blast_closed', label:'Blast PO Closed', template:'Hai Kak {nama},\n\nPO untuk trip {trip_nama} akan ditutup malam ini jam 23:59! ⏰\n\nBagi yang belum bayar DP, segera ya kak sebelum PO ditutup.\n\nTerima kasih! 💕' }
+];
+
+function fillTemplate(tpl, vars) {
+  let r = tpl;
+  for (const [k, v] of Object.entries(vars)) r = r.replaceAll(`{${k}}`, v);
+  return r;
+}
+
+// Simulate WA send (since no real Fonnte token)
+function sendWA(phone, message) {
+  console.log('[WA SIM] To:', phone, '| Msg:', message);
+  // Show toast
+  showToast(`WhatsApp terkirim ke ${phone}`, 'success');
+}
+
+// ---------- Toast ----------
+function showToast(msg, type = 'info') {
+  const t = document.createElement('div');
+  const colors = { success:'bg-green-500', error:'bg-red-500', info:'bg-navy-900', wa:'bg-green-600' };
+  t.className = `fixed top-4 right-4 z-[100] ${colors[type]} text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium modal-enter`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; }, 2500);
+  setTimeout(() => t.remove(), 2900);
+}
+
+// ---------- Dummy Data ----------
+const DUMMY_TRIPS = [
+  { id:'trip-sg-oct-2026', owner_id:'owner-1', nama_trip:'Singapore 20 Okt 2026', negara:'Singapore', tgl_berangkat:'2026-10-20', tgl_pulang:'2026-10-25', rate:11500, fee_persen:10, status:'open', created_at:'2026-10-01' },
+  { id:'trip-jp-nov-2026', owner_id:'owner-1', nama_trip:'Japan 1-5 Nov 2026', negara:'Japan', tgl_berangkat:'2026-11-01', tgl_pulang:'2026-11-05', rate:105, fee_persen:12, status:'open', created_at:'2026-10-10' },
+  { id:'trip-my-sep-2026', owner_id:'owner-1', nama_trip:'Malaysia 15 Sep 2026', negara:'Malaysia', tgl_berangkat:'2026-09-15', tgl_pulang:'2026-09-19', rate:3500, fee_persen:10, status:'selesai', created_at:'2026-09-01' }
+];
+
+const NAMA_CUST = ['Sinta Dewi','Budi Santoso','Rina Wijaya','Andi Pratama','Maya Sari','Dedi Kurniawan','Lestari Putri','Rizki Ramadhan','Indah Permatasari','Fajar Nugroho','Dewi Lestari','Agus Salim','Putri Cahaya','Bayu Setiawan','Nadia Safitri'];
+const DUMMY_CUSTOMERS = NAMA_CUST.map((nama, i) => ({
+  id: `cust-${i+1}`, owner_id:'owner-1', nama,
+  no_wa: `08123456${(700+i).toString().padStart(4,'0')}`,
+  alamat: i%3===0 ? `Jl. Melati No. ${i+10}, Jakarta Selatan` : i%3===1 ? `Jl. Mawar No. ${i+20}, Bandung` : `Jl. Anggrek No. ${i+30}, Surabaya`,
+  created_at:'2026-09-01'
+}));
+
+const PRODUK = [
+  { nama:'Nike Air Force 1 White', link:'https://shopee.sg/nike-af1', harga:120 },
+  { nama:'Uniqlo Heattech Long Sleeve', link:'https://shopee.sg/uniqlo-heattech', harga:19.9 },
+  { nama:'Apple AirPods Pro 2', link:'https://shopee.sg/airpods-pro2', harga:280 },
+  { nama:'Charles & Keith Tote Bag', link:'https://shopee.sg/cnk-tote', harga:85 },
+  { nama:'SK-II Facial Treatment Essence', link:'https://shopee.sg/sk2-essence', harga:150 },
+  { nama:'Coach Wallet Men', link:'https://shopee.sg/coach-wallet', harga:95 },
+  { nama:'Pokemon Center Plush', link:'https://shopee.sg/pokemon-plush', harga:45 },
+  { nama:'Dyson Airwrap', link:'https://shopee.sg/dyson-airwrap', harga:650 },
+  { nama:'Lululemon Leggings', link:'https://shopee.sg/lulu-leggings', harga:130 },
+  { nama:'iPad Mini 6', link:'https://shopee.sg/ipad-mini6', harga:550 }
+];
+
+const ORD_STATUSES = ['po','dp_lunas','dibeli','packing','dikirim','selesai'];
+const DUMMY_ORDERS = Array.from({length:20}, (_, i) => {
+  const trip = DUMMY_TRIPS[0];
+  const customer = DUMMY_CUSTOMERS[i % DUMMY_CUSTOMERS.length];
+  const produk = PRODUK[i % PRODUK.length];
+  const qty = (i % 3) + 1;
+  const c = calcOrder({ harga_luar: produk.harga, qty, rate: trip.rate, fee_persen: trip.fee_persen, ongkir: 20000 + (i%4)*10000, usePpn: true, useAsuransi:false, asuransi_nominal:0 });
+  const statusIdx = i % 6;
+  return {
+    id: `order-${i+1}`, trip_id: trip.id, customer_id: customer.id,
+    kode_order: `JST${(101+i).toString()}`, link_produk: produk.link, nama_produk: produk.nama,
+    harga_luar: produk.harga, qty, rate: trip.rate, fee_persen: trip.fee_persen, fee: c.fee,
+    ongkir: c.ongkir, ppn: c.ppn, total: c.total, dp: c.dp, dp_lunas: statusIdx >= 1,
+    status: ORD_STATUSES[statusIdx], resi: statusIdx >= 4 ? `JNE${1000000+i}` : '',
+    catatan: i%2===0 ? 'Tolong dicek ukuran XL' : '',
+    warna_ukuran: ['White / XL','Black / M','Pink / L','Navy / S'][i%4],
+    created_at: '2026-10-05'
+  };
+});
+
+// ---------- State (localStorage) ----------
+const STORE_KEY = 'jastipku_store_v1';
+function loadStore() {
+  try {
+    const saved = localStorage.getItem(STORE_KEY);
+    if (saved) return JSON.parse(saved);
+  } catch(e){}
+  return { trips: DUMMY_TRIPS, customers: DUMMY_CUSTOMERS, orders: DUMMY_ORDERS, waTemplates: WA_TEMPLATES };
+}
+function saveStore() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+}
+let state = loadStore();
+
+// ---------- Router ----------
+function goto(route) {
+  location.hash = '#' + route;
+}
+function handleRoute() {
+  const hash = location.hash.slice(1) || 'landing';
+  const app = $('#app');
+  app.innerHTML = '';
+  app.classList.remove('page-enter');
+  void app.offsetWidth;
+  app.classList.add('page-enter');
+  
+  if (hash === 'landing' || hash === '') renderLanding(app);
+  else if (hash === 'dashboard') renderDashboardLayout(app, 'dashboard');
+  else if (hash === 'trips') renderDashboardLayout(app, 'trips');
+  else if (hash === 'orders') renderDashboardLayout(app, 'orders');
+  else if (hash === 'tracking') renderDashboardLayout(app, 'tracking');
+  else if (hash === 'keuangan') renderDashboardLayout(app, 'keuangan');
+  else if (hash === 'customers') renderDashboardLayout(app, 'customers');
+  else if (hash.startsWith('po/')) {
+    const tripId = hash.slice(3);
+    renderPOForm(app, tripId);
+  } else if (hash.startsWith('tracking?')) {
+    renderPublicTracking(app, hash.split('?')[1]);
+  } else {
+    renderLanding(app);
+  }
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', handleRoute);
+
+/* ============================================================
+   LANDING PAGE
+   ============================================================ */
+function renderLanding(app) {
+  const tpl = $('#tpl-landing').content.cloneNode(true);
+  app.appendChild(tpl);
+  
+  const features = [
+    { title:'Multi Trip Management', desc:'Kelola banyak trip bareng. Trip SG, JP, MY — semua dalam satu dashboard.', color:'bg-pink-100 text-pink-600', icon:'<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>' },
+    { title:'Kalkulator Harga Otomatis', desc:'Harga barang × rate + fee jastip + ongkir + PPN = total. Auto dihitung, gak pake kalkulator.', color:'bg-navy-100 text-navy-600', icon:'<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>' },
+    { title:'Tracking Real-Time', desc:'Customer lihat status barang tanpa nanya. Progress bar jelas dari PO sampai diterima.', color:'bg-green-100 text-green-600', icon:'<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>' },
+    { title:'WA Otomatis (Fonnte)', desc:'Blast WA ke customer saat PO diterima, DP lunas, barang dibeli, resi keluar. Template bisa edit.', color:'bg-purple-100 text-purple-600', icon:'<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>' },
+    { title:'Laporan Keuangan', desc:'Tahu berapa omzet, laba, piutang per trip. Export Excel buat laporan pribadi.', color:'bg-yellow-100 text-yellow-600', icon:'<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>' },
+    { title:'Link PO Public', desc:'Share link PO ke customer. Mereka isi sendiri, upload link produk, submit. Tanpa daftar.', color:'bg-indigo-100 text-indigo-600', icon:'<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>' }
+  ];
+  
+  $('#landing-features').innerHTML = features.map(f => `
+    <div class="bg-white rounded-2xl p-6 card-shadow border border-slate-100">
+      <div class="w-12 h-12 rounded-xl ${f.color} flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">${f.icon}</svg>
+      </div>
+      <h3 class="font-heading font-semibold text-navy-900 mb-2">${f.title}</h3>
+      <p class="text-sm text-slate-600">${f.desc}</p>
+    </div>
+  `).join('');
+  
+  const steps = [
+    { step:'1', title:'Buat Trip', desc:'Isi nama trip, negara, tanggal, rate mata uang, fee jastip' },
+    { step:'2', title:'Share Link PO', desc:'Customer buka link, isi form order, upload link produk' },
+    { step:'3', title:'Customer Bayar DP', desc:'Link bayar Midtrans otomatis. 1 klik verifikasi DP' },
+    { step:'4', title:'Update Status', desc:'Update progress barang. WA otomatis ke customer' }
+  ];
+  $('#landing-steps').innerHTML = steps.map(s => `
+    <div class="text-center">
+      <div class="w-14 h-14 rounded-full bg-pink-500 text-white font-heading font-bold text-xl flex items-center justify-center mx-auto mb-4">${s.step}</div>
+      <h3 class="font-heading font-semibold text-white mb-2">${s.title}</h3>
+      <p class="text-sm text-slate-300">${s.desc}</p>
+    </div>
+  `).join('');
+}
+
+/* ============================================================
+   DASHBOARD LAYOUT (with sidebar)
+   ============================================================ */
+let sidebarOpen = false;
+function renderDashboardLayout(app, page) {
+  const navItems = [
+    { href:'dashboard', label:'Dashboard', icon:'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+    { href:'trips', label:'Trip', icon:'M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z' },
+    { href:'orders', label:'Order', icon:'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4' },
+    { href:'tracking', label:'Tracking', icon:'M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1' },
+    { href:'keuangan', label:'Keuangan', icon:'M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z' },
+    { href:'customers', label:'Customer', icon:'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z' }
+  ];
+  
+  app.innerHTML = `
+    <div class="min-h-screen bg-slate-50 flex">
+      ${sidebarOpen ? `<div class="fixed inset-0 bg-black/40 z-30 md:hidden" onclick="closeSidebar()"></div>` : ''}
+      <aside class="fixed md:sticky top-0 left-0 h-screen w-64 bg-navy-900 text-white z-40 transition-transform duration-300 flex flex-col ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}">
+        <div class="h-16 flex items-center gap-2 px-5 border-b border-navy-800">
+          <div class="w-9 h-9 rounded-xl bg-pink-500 flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+          </div>
+          <span class="font-heading font-bold text-lg">Jastip<span class="text-pink-400">Ku</span></span>
+        </div>
+        <nav class="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
+          ${navItems.map(item => `
+            <button onclick="goto('${item.href}'); closeSidebar();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${page===item.href ? 'bg-pink-500 text-white' : 'text-navy-200 hover:bg-navy-800 hover:text-white'}">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${item.icon}"/></svg>
+              ${item.label}
+            </button>
+          `).join('')}
+        </nav>
+        <div class="p-4 border-t border-navy-800">
+          <div class="flex items-center gap-3 px-2">
+            <div class="w-9 h-9 rounded-full bg-pink-500 flex items-center justify-center text-sm font-bold">O</div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium truncate">Owner JastipKu</p>
+              <p class="text-xs text-navy-300 truncate">owner@jastipku.com</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div class="flex-1 min-w-0 flex flex-col">
+        <header class="md:hidden sticky top-0 z-20 h-14 bg-white border-b border-slate-200 flex items-center px-4 gap-3">
+          <button onclick="openSidebar()" class="p-2 -ml-2 rounded-lg hover:bg-slate-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-lg bg-pink-500 flex items-center justify-center">
+              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+            </div>
+            <span class="font-heading font-bold text-navy-900">Jastip<span class="text-pink-500">Ku</span></span>
+          </div>
+        </header>
+        <main class="flex-1 p-4 md:p-6 max-w-7xl mx-auto w-full" id="page-content"></main>
+      </div>
+    </div>
+  `;
+  
+  const content = $('#page-content');
+  if (page === 'dashboard') renderDashboardPage(content);
+  else if (page === 'trips') renderTripsPage(content);
+  else if (page === 'orders') renderOrdersPage(content);
+  else if (page === 'tracking') renderTrackingPage(content);
+  else if (page === 'keuangan') renderKeuanganPage(content);
+  else if (page === 'customers') renderCustomersPage(content);
+}
+function openSidebar() { sidebarOpen = true; handleRoute(); }
+function closeSidebar() { sidebarOpen = false; handleRoute(); }
+
+/* ============================================================
+   DASHBOARD PAGE
+   ============================================================ */
+function renderDashboardPage(c) {
+  const { trips, orders, customers } = state;
+  const activeTrip = trips.find(t => t.status !== 'selesai') || trips[0];
+  const tripOrders = orders.filter(o => o.trip_id === activeTrip?.id);
+  const activeOrders = orders.filter(o => o.status !== 'selesai' && trips.find(t => t.id === o.trip_id)?.status !== 'selesai');
+  const omzet = tripOrders.reduce((s,o) => s + o.total, 0);
+  const labaKotor = tripOrders.reduce((s,o) => s + o.fee + o.ongkir, 0);
+  const piutang = orders.filter(o => !o.dp_lunas).reduce((s,o) => s + o.dp, 0);
+  const unpaidCustomers = orders.filter(o => !o.dp_lunas).map(o => ({ order:o, customer: customers.find(c => c.id === o.customer_id), trip: trips.find(t => t.id === o.trip_id) }));
+  const upcomingTrips = trips.filter(t => t.status !== 'selesai').sort((a,b) => new Date(a.tgl_berangkat) - new Date(b.tgl_berangkat));
+  
+  const productCount = {};
+  orders.forEach(o => { productCount[o.nama_produk] = (productCount[o.nama_produk] || 0) + o.qty; });
+  const topProducts = Object.entries(productCount).sort(([,a],[,b]) => b-a).slice(0,5);
+  
+  c.innerHTML = `
+    <div class="space-y-6">
+      <div>
+        <h1 class="font-heading text-2xl font-bold text-navy-900">Dashboard</h1>
+        <p class="text-sm text-slate-500 mt-1">Ringkasan usaha jastip kamu hari ini</p>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+        ${widgetCard('M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4','Order Aktif', activeOrders.length.toString(), `dari total ${orders.length} order`, 'pink')}
+        ${widgetCard('M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1','Omzet Trip Ini', fmtRP(omzet), activeTrip?.nama_trip, 'navy')}
+        ${widgetCard('M13 7h8m0 0v8m0-8l-8 8-4-4-6 6','Laba Kotor', fmtRP(labaKotor), 'fee + ongkir', 'green')}
+        ${widgetCard('M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z','Piutang Customer', fmtRP(piutang), `${unpaidCustomers.length} order belum DP`, 'red')}
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 card-shadow border border-slate-100">
+          <h3 class="font-heading font-semibold text-navy-900 mb-4">Omzet & Laba per Trip</h3>
+          <canvas id="chart-omzet" height="280"></canvas>
+        </div>
+        <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100">
+          <h3 class="font-heading font-semibold text-navy-900 mb-4">Distribusi Status Order</h3>
+          <canvas id="chart-status" height="220"></canvas>
+          <div class="grid grid-cols-2 gap-2 mt-3" id="status-legend"></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-8 h-8 rounded-lg bg-pink-100 flex items-center justify-center"><svg class="w-4 h-4 text-pink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div>
+            <h3 class="font-heading font-semibold text-navy-900">Trip Terdekat</h3>
+          </div>
+          <div class="space-y-3">
+            ${upcomingTrips.length === 0 ? '<p class="text-sm text-slate-400">Tidak ada trip mendatang</p>' : ''}
+            ${upcomingTrips.map(trip => `
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <div>
+                  <p class="font-medium text-navy-900 text-sm">${trip.nama_trip}</p>
+                  <div class="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    ${fmtDate(trip.tgl_berangkat)} - ${fmtDate(trip.tgl_pulang)}
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-medium border ${statusTripColor(trip.status)}">${statusTripLabel(trip.status)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-8 h-8 rounded-lg bg-navy-100 flex items-center justify-center"><svg class="w-4 h-4 text-navy-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
+            <h3 class="font-heading font-semibold text-navy-900">Produk Paling Banyak Di-PO</h3>
+          </div>
+          <div class="space-y-2">
+            ${topProducts.length === 0 ? '<p class="text-sm text-slate-400">Belum ada order</p>' : ''}
+            ${topProducts.map(([nama, qty], i) => `
+              <div class="flex items-center gap-3">
+                <div class="w-7 h-7 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center text-xs font-bold">${i+1}</div>
+                <p class="flex-1 text-sm text-navy-900 truncate">${nama}</p>
+                <span class="text-xs font-medium text-slate-500">${qty} pcs</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+      ${unpaidCustomers.length > 0 ? `
+        <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center"><svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></div>
+            <h3 class="font-heading font-semibold text-navy-900">Customer Belum Bayar DP</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead><tr class="text-left text-xs text-slate-400 border-b border-slate-100">
+                <th class="pb-2 font-medium">Kode</th><th class="pb-2 font-medium">Customer</th><th class="pb-2 font-medium">Produk</th><th class="pb-2 font-medium text-right">DP</th><th class="pb-2"></th>
+              </tr></thead>
+              <tbody>
+                ${unpaidCustomers.slice(0,5).map(({order, customer, trip}) => `
+                  <tr class="border-b border-slate-50">
+                    <td class="py-2 font-mono text-xs text-pink-600">#${order.kode_order}</td>
+                    <td class="py-2 text-navy-900">${customer?.nama}</td>
+                    <td class="py-2 text-slate-600 max-w-[180px] truncate">${order.nama_produk}</td>
+                    <td class="py-2 text-right font-medium text-red-600">${fmtRP(order.dp)}</td>
+                    <td class="py-2 text-right"><button onclick="tagihDP('${order.id}')" class="text-xs px-2 py-1 bg-green-500 text-white rounded-lg hover:bg-green-600">Tagih WA</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+  
+  // Chart: Omzet per trip
+  const ctx1 = $('#chart-omzet');
+  if (ctx1) {
+    new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: trips.map(t => t.nama_trip.split(' ').slice(0,2).join(' ')),
+        datasets: [
+          { label:'Omzet', data: trips.map(t => orders.filter(o => o.trip_id === t.id).reduce((s,o) => s+o.total, 0)), backgroundColor:'#EC4899', borderRadius:6 },
+          { label:'Laba', data: trips.map(t => orders.filter(o => o.trip_id === t.id).reduce((s,o) => s+o.fee+o.ongkir, 0)), backgroundColor:'#1E3A8A', borderRadius:6 }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + fmtRP(ctx.parsed.y) } } },
+        scales: { y: { ticks: { callback: v => (v/1000000).toFixed(0)+'jt' } } }
+      }
+    });
+  }
+  
+  // Chart: Status distribution
+  const ctx2 = $('#chart-status');
+  if (ctx2) {
+    const statusColors = { po:'#FCD34D', dp_lunas:'#60A5FA', dibeli:'#A78BFA', packing:'#818CF8', dikirim:'#F472B6', selesai:'#34D399' };
+    const statusData = ['po','dp_lunas','dibeli','packing','dikirim','selesai'].map(s => ({
+      label: statusOrderLabel(s),
+      value: orders.filter(o => o.status === s).length,
+      color: statusColors[s]
+    }));
+    new Chart(ctx2, {
+      type: 'doughnut',
+      data: {
+        labels: statusData.map(s => s.label),
+        datasets: [{ data: statusData.map(s => s.value), backgroundColor: statusData.map(s => s.color) }]
+      },
+      options: { plugins: { legend: { display: false } }, cutout: '60%' }
+    });
+    $('#status-legend').innerHTML = statusData.map(s => `
+      <div class="flex items-center gap-1.5 text-xs">
+        <div class="w-2.5 h-2.5 rounded-full" style="background:${s.color}"></div>
+        <span class="text-slate-600">${s.label}</span>
+        <span class="font-medium text-navy-900">${s.value}</span>
+      </div>
+    `).join('');
+  }
+}
+
+function widgetCard(icon, label, value, sub, color) {
+  const colors = { pink:'bg-pink-100 text-pink-600', navy:'bg-navy-100 text-navy-600', green:'bg-green-100 text-green-600', red:'bg-red-100 text-red-600' };
+  return `
+    <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-100">
+      <div class="w-9 h-9 rounded-xl ${colors[color]} flex items-center justify-center mb-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${icon}"/></svg>
+      </div>
+      <p class="text-xs text-slate-500">${label}</p>
+      <p class="font-heading font-bold text-lg text-navy-900 mt-0.5 truncate">${value}</p>
+      ${sub ? `<p class="text-xs text-slate-400 mt-0.5 truncate">${sub}</p>` : ''}
+    </div>
+  `;
+}
+
+// Tagih DP
+function tagihDP(orderId) {
+  const order = state.orders.find(o => o.id === orderId);
+  const cust = state.customers.find(c => c.id === order.customer_id);
+  const trip = state.trips.find(t => t.id === order.trip_id);
+  const tpl = state.waTemplates.find(t => t.key === 'tagihan_dp');
+  if (tpl && cust) {
+    const msg = fillTemplate(tpl.template, {
+      nama: cust.nama, kode_order: order.kode_order, dp: fmtNum(order.dp),
+      link_bayar: `${location.origin}${location.pathname}#/po/${trip.id}`
+    });
+    sendWA(cust.no_wa, msg);
+  }
+}
+
+/* ============================================================
+   TRIPS PAGE
+   ============================================================ */
+function renderTripsPage(c) {
+  const { trips, orders } = state;
+  c.innerHTML = `
+    <div class="space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="font-heading text-2xl font-bold text-navy-900">Trip</h1>
+          <p class="text-sm text-slate-500 mt-1">Kelola semua trip jastip kamu</p>
+        </div>
+        <button onclick="openTripForm()" class="px-4 py-2.5 bg-pink-500 text-white rounded-xl font-medium text-sm hover:bg-pink-600 transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          <span class="hidden sm:inline">Trip Baru</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="trip-list"></div>
+    </div>
+  `;
+  renderTripList();
+}
+function renderTripList() {
+  const { trips, orders } = state;
+  const list = $('#trip-list');
+  if (!list) return;
+  list.innerHTML = trips.map(trip => {
+    const ords = orders.filter(o => o.trip_id === trip.id);
+    const omzet = ords.reduce((s,o) => s + o.total, 0);
+    const laba = ords.reduce((s,o) => s + o.fee + o.ongkir, 0);
+    return `
+      <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100 cursor-pointer hover:card-shadow-lg transition" onclick="openTripDetail('${trip.id}')">
+        <div class="flex items-start justify-between mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl gradient-pink-navy flex items-center justify-center">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+            </div>
+            <div>
+              <h3 class="font-heading font-semibold text-navy-900">${trip.nama_trip}</h3>
+              <div class="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"/></svg>
+                ${trip.negara}
+              </div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-medium border ${statusTripColor(trip.status)}">${statusTripLabel(trip.status)}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mb-3">
+          <div class="flex items-center gap-2 text-sm">
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <div>
+              <p class="text-xs text-slate-400">Berangkat</p>
+              <p class="text-navy-900 font-medium text-xs">${fmtDate(trip.tgl_berangkat)}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 text-sm">
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"/></svg>
+            <div>
+              <p class="text-xs text-slate-400">Rate</p>
+              <p class="text-navy-900 font-medium text-xs">${fmtRP(trip.rate)}</p>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100">
+          <div><p class="text-xs text-slate-400">Orders</p><p class="font-heading font-bold text-navy-900">${ords.length}</p></div>
+          <div><p class="text-xs text-slate-400">Omzet</p><p class="font-heading font-bold text-pink-600 text-sm">${(omzet/1000000).toFixed(1)}jt</p></div>
+          <div><p class="text-xs text-slate-400">Laba</p><p class="font-heading font-bold text-green-600 text-sm">${(laba/1000000).toFixed(1)}jt</p></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+function openTripForm() {
+  const modal = document.createElement('div');
+  modal.className = 'fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/40 p-0 md:p-4';
+  modal.innerHTML = `
+    <div class="bg-white rounded-t-3xl md:rounded-3xl w-full md:max-w-lg max-h-[90vh] overflow-y-auto modal-enter">
+      <div class="sticky top-0 bg-white border-b border-slate-100 px-5 py-4 flex items-center justify-between">
+        <h2 class="font-heading font-bold text-navy-900">Buat Trip Baru</h2>
+        <button onclick="this.closest('.fixed').remove()" class="p-1.5 rounded-lg hover:bg-slate-100"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div><label class="text-xs font-medium text-slate-600 mb-1.5 block">Nama Trip</label><input id="f-nama" type="text" placeholder="Contoh: Singapore 20 Okt 2026" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"/></div>
+        <div><label class="text-xs font-medium text-slate-600 mb-1.5 block">Negara</label><input id="f-negara" type="text" placeholder="Contoh: Singapore" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"/></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs font-medium text-slate-600 mb-1.5 block">Tgl Berangkat</label><input id="f-berangkat" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"/></div>
+          <div><label class="text-xs font-medium text-slate-600 mb-1.5 block">Tgl Pulang</label><input id="f-pulang" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"/></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs font-medium text-slate-600 mb-1.5 block">Rate Mata Uang</label><input id="f-rate" type="number" placeholder="11500" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"/></div>
+          <div><label class="text-xs font-medium text-slate-600 mb-1.5 block">Fee Jastip (%)</label><input id="f-fee" type="number" placeholder="10" value="10" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"/></div>
+        </div>
+        <div class="bg-pink-50 rounded-xl p-3 text-xs text-pink-700">💡 Rate = nilai tukar mata uang asing ke Rupiah. Contoh: 1 SGD = Rp 11.500</div>
+      </div>
+      <div class="sticky bottom-0 bg-white border-t border-slate-100 px-5 py-4 flex gap-3">
+        <button onclick="this.closest('.fixed').remove()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-navy-900 font-medium text-sm hover:bg-slate-50">Batal</button>
+        <button onclick="submitTripForm(this)" class="flex-1 py-2.5 rounded-xl bg-pink-500 text-white font-medium text-sm hover:bg-pink-600">Buat Trip</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+function submitTripForm(btn) {
+  const m = btn.closest('.fixed');
+  const nama = $('#f-nama', m).value;
+  const negara = $('#f-negara', m).value;
+  const tgl_berangkat = $('#f-berangkat', m).value;
+  const tgl_pulang = $('#f-pulang', m).value;
+  const rate = Number($('#f-rate', m).value);
+  const fee_persen = Number($('#f-fee', m).value);
+  if (!nama || !negara || !tgl_berangkat) {
+    showToast('Lengkapi data trip', 'error');
+    return;
+  }
+  state.trips.push({
+    id: uid(), owner_id: 'owner-1', nama_trip: nama, negara, tgl_berangkat, tgl_pulang,
+    rate: rate || 0, fee_persen: fee_persen || 10, status: 'open', created_at: new Date().toISOString()
+  });
+  saveStore();
+  m.remove();
+  renderTripList();
+  showToast('Trip baru dibuat!', 'success');
+}
+function openTripDetail(tripId) {
+  const trip = state.trips.find(t => t.id === tripId);
+  const tripOrders = state.orders.filter(o => o.trip_id === tripId);
+  const omzet = tripOrders.reduce((s,o) => s + o.total, 0);
+  const statuses = ['open','closed','belanja','packing','kirim','selesai'];
+  
+  const modal = document.createElement('div');
+  modal.className = 'fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/40 p-0 md:p-4';
+  modal.id = 'trip-detail-modal';
+  modal.innerHTML = `
+    <div class="bg-white rounded-t-3xl md:rounded-3xl w-full md:max-w-2xl max-h-[92vh] overflow-y-auto modal-enter">
+      <div class="sticky top-0 bg-white border-b border-slate-100 px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl gradient-pink-navy flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+          </div>
+          <div>
+            <h2 class="font-heading font-bold text-navy-900">${trip.nama_trip}</h2>
+            <p class="text-xs text-slate-500">${trip.negara} · ${fmtDate(trip.tgl_berangkat)} - ${fmtDate(trip.tgl_pulang)}</p>
+          </div>
+        </div>
+        <button onclick="this.closest('.fixed').remove()" class="p-1.5 rounded-lg hover:bg-slate-100"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <p class="text-sm font-medium text-navy-900 mb-2">Ubah Status Trip</p>
+          <div class="flex flex-wrap gap-2" id="trip-status-btns">
+            ${statuses.map(s => `
+              <button onclick="updateTripStatus('${trip.id}','${s}')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition ${trip.status === s ? statusTripColor(s) + ' ring-2 ring-offset-1 ring-pink-500' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}">${statusTripLabel(s)}</button>
+            `).join('')}
+          </div>
+          ${trip.status === 'kirim' ? `<div class="mt-2 bg-green-50 border border-green-200 rounded-xl p-3 text-xs text-green-700 flex items-center gap-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Status "Ready Kirim" → WA blast otomatis terkirim ke ${tripOrders.length} customer</div>` : ''}
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100"><p class="text-xs text-slate-400">Rate</p><p class="font-heading font-bold text-navy-900 text-sm mt-0.5">${fmtRP(trip.rate)}</p></div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100"><p class="text-xs text-slate-400">Fee Jastip</p><p class="font-heading font-bold text-navy-900 text-sm mt-0.5">${trip.fee_persen}%</p></div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100"><p class="text-xs text-slate-400">Total Order</p><p class="font-heading font-bold text-navy-900 text-sm mt-0.5">${tripOrders.length}</p></div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100"><p class="text-xs text-slate-400">Omzet</p><p class="font-heading font-bold text-navy-900 text-sm mt-0.5">${(omzet/1000000).toFixed(1)}jt</p></div>
+        </div>
+        <div>
+          <p class="text-sm font-medium text-navy-900 mb-2">Order dalam Trip Ini (${tripOrders.length})</p>
+          <div class="space-y-2 max-h-60 overflow-y-auto">
+            ${tripOrders.map(order => {
+              const cust = state.customers.find(c => c.id === order.customer_id);
+              return `<div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="min-w-0">
+                  <p class="text-sm font-medium text-navy-900 truncate">${order.nama_produk}</p>
+                  <p class="text-xs text-slate-500">#${order.kode_order} · ${cust?.nama}</p>
+                </div>
+                <svg class="w-4 h-4 text-slate-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="bg-navy-50 border border-navy-100 rounded-xl p-4">
+          <p class="text-sm font-medium text-navy-900 mb-1">Link PO Public</p>
+          <p class="text-xs text-slate-500 mb-2">Share link ini ke customer untuk PO sendiri</p>
+          <div class="flex items-center gap-2">
+            <input readonly value="jastipku.com/po/${trip.id}" class="flex-1 px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs font-mono text-navy-900" />
+            <button onclick="copyLink('${trip.id}')" class="px-3 py-2 rounded-lg bg-navy-900 text-white text-xs font-medium hover:bg-navy-800">Copy</button>
+          </div>
+        </div>
+        ${trip.status === 'open' ? `
+        <button onclick="blastClosedPO('${trip.id}')" class="w-full py-2.5 rounded-xl bg-green-500 text-white font-medium text-sm hover:bg-green-600 flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          Blast WA "PO Closed" ke ${tripOrders.length} customer
+        </button>
+        ` : ''}
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+function updateTripStatus(tripId, status) {
+  const trip = state.trips.find(t => t.id === tripId);
+  trip.status = status;
+  saveStore();
+  
+  // If status = kirim, blast WA
+  if (status === 'kirim') {
+    const tripOrders = state.orders.filter(o => o.trip_id === tripId);
+    const tpl = state.waTemplates.find(t => t.key === 'resi_keluar');
+    tripOrders.forEach(order => {
+      const cust = state.customers.find(c => c.id === order.customer_id);
+      if (cust) {
+        sendWA(cust.no_wa, `Hai Kak ${cust.nama},\n\nStatus trip ${trip.nama_trip} sudah "Ready Kirim"! 📦\n\nBarang kakak akan segera dikirim. No resi akan menyusul.\n\nTerima kasih! 💕`);
+      }
+    });
+  }
+  
+  // Close modal & re-render
+  $('#trip-detail-modal')?.remove();
+  renderTripList();
+  showToast(`Status trip: ${statusTripLabel(status)}`, 'success');
+}
+function copyLink(tripId) {
+  const url = `${location.origin}${location.pathname}#/po/${tripId}`;
+  navigator.clipboard.writeText(url);
+  showToast('Link PO disalin!', 'success');
+}
+function blastClosedPO(tripId) {
+  const trip = state.trips.find(t => t.id === tripId);
+  const tripOrders = state.orders.filter(o => o.trip_id === tripId);
+  const tpl = state.waTemplates.find(t => t.key === 'blast_closed');
+  tripOrders.forEach(order => {
+    const cust = state.customers.find(c => c.id === order.customer_id);
+    if (cust) {
+      const msg = fillTemplate(tpl.template, { nama: cust.nama, trip_nama: trip.nama_trip });
+      sendWA(cust.no_wa, msg);
+    }
+  });
+}
+
+/* ============================================================
+   ORDERS PAGE
+   ============================================================ */
+let orderFilters = { search:'', trip:'all', status:'all' };
+function renderOrdersPage(c) {
+  const { orders, trips, customers } = state;
+  const statusFilters = ['all','po','dp_lunas','dibeli','packing','dikirim','selesai'];
+  
+  c.innerHTML = `
+    <div class="space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="font-heading text-2xl font-bold text-navy-900">Order</h1>
+          <p class="text-sm text-slate-500 mt-1"><span id="order-count">${orders.length}</span> dari ${orders.length} order</p>
+        </div>
+        <button onclick="openOrderForm()" class="px-4 py-2.5 bg-pink-500 text-white rounded-xl font-medium text-sm hover:bg-pink-600 transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          <span class="hidden sm:inline">Input Manual</span>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div class="relative">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input id="order-search" type="text" placeholder="Cari order, produk, atau nama customer..." value="${orderFilters.search}" oninput="filterOrders('search', this.value)" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <select onchange="filterOrders('trip', this.value)" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium bg-white text-navy-900">
+            <option value="all" ${orderFilters.trip==='all'?'selected':''}>Semua Trip</option>
+            ${trips.map(t => `<option value="${t.id}" ${orderFilters.trip===t.id?'selected':''}>${t.nama_trip}</option>`).join('')}
+          </select>
+          <div class="flex gap-1.5 overflow-x-auto scrollbar-hide">
+            ${statusFilters.map(s => `
+              <button onclick="filterOrders('status','${s}')" class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap border transition ${orderFilters.status===s ? 'bg-navy-900 text-white border-navy-900' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}">
+                ${s==='all'?'Semua Status':statusOrderLabel(s)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl card-shadow border border-slate-100 overflow-hidden" id="orders-container"></div>
+    </div>
+  `;
+  renderOrdersList();
+}
+function filterOrders(key, val) {
+  orderFilters[key] = val;
+  renderOrdersList();
+  const filtered = getFilteredOrders();
+  $('#order-count').textContent = filtered.length;
+}
+function getFilteredOrders() {
+  const { orders, trips, customers } = state;
+  return orders.filter(o => {
+    const cust = customers.find(c => c.id === o.customer_id);
+    const search = orderFilters.search.toLowerCase();
+    const matchSearch = !search || o.nama_produk.toLowerCase().includes(search) || o.kode_order.toLowerCase().includes(search) || cust?.nama.toLowerCase().includes(search);
+    const matchTrip = orderFilters.trip === 'all' || o.trip_id === orderFilters.trip;
+    const matchStatus = orderFilters.status === 'all' || o.status === orderFilters.status;
+    return matchSearch && matchTrip && matchStatus;
+  });
+}
+function renderOrdersList() {
+  const { customers } = state;
+  const filtered = getFilteredOrders();
+  const container = $('#orders-container');
+  if (!container) return;
+  
+  if (window.innerWidth >= 768) {
+    // Desktop table
+    container.innerHTML = `
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 border-b border-slate-100">
+            <tr class="text-left text-xs text-slate-500">
+              <th class="px-4 py-3 font-medium">Kode</th><th class="px-4 py-3 font-medium">Customer</th><th class="px-4 py-3 font-medium">Produk</th><th class="px-4 py-3 font-medium text-right">Total</th><th class="px-4 py-3 font-medium text-center">DP</th><th class="px-4 py-3 font-medium">Status</th><th class="px-4 py-3"></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.map(order => {
+              const cust = customers.find(c => c.id === order.customer_id);
+              return `<tr class="border-b border-slate-50 hover:bg-slate-50/50 cursor-pointer" onclick="openOrderDetail('${order.id}')">
+                <td class="px-4 py-3 font-mono text-xs text-pink-600">#${order.kode_order}</td>
+                <td class="px-4 py-3 text-navy-900">${cust?.nama}</td>
+                <td class="px-4 py-3 text-slate-600 max-w-[200px] truncate">${order.nama_produk}</td>
+                <td class="px-4 py-3 text-right font-medium text-navy-900">${fmtRP(order.total)}</td>
+                <td class="px-4 py-3 text-center">${order.dp_lunas ? '<svg class="w-4 h-4 text-green-500 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>' : '<span class="text-xs text-red-500 font-medium">Belum</span>'}</td>
+                <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium border ${statusOrderColor(order.status)}">${statusOrderLabel(order.status)}</span></td>
+                <td class="px-4 py-3 text-slate-300">›</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+      ${filtered.length === 0 ? `<div class="p-12 text-center text-slate-400"><svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg><p class="text-sm">Tidak ada order ditemukan</p></div>` : ''}
+    `;
+  } else {
+    // Mobile cards
+    container.innerHTML = `
+      <div class="divide-y divide-slate-50">
+        ${filtered.map(order => {
+          const cust = customers.find(c => c.id === order.customer_id);
+          return `<div class="p-4 active:bg-slate-50" onclick="openOrderDetail('${order.id}')">
+            <div class="flex items-start justify-between mb-2">
+              <div class="min-w-0">
+                <p class="font-mono text-xs text-pink-600">#${order.kode_order}</p>
+                <p class="font-medium text-navy-900 text-sm mt-0.5 truncate">${order.nama_produk}</p>
+                <p class="text-xs text-slate-500">${cust?.nama}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium border flex-shrink-0 ${statusOrderColor(order.status)}">${statusOrderLabel(order.status)}</span>
+            </div>
+            <div class="flex items-center justify-between mt-2">
+              <span class="font-heading font-bold text-navy-900">${fmtRP(order.total)}</span>
+              ${order.dp_lunas ? '<span class="flex items-center gap-1 text-xs text-green-600"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>DP Lunas</span>' : `<span class="text-xs text-red-500 font-medium">DP: ${fmtRP(order.dp)}</span>`}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+      ${filtered.length === 0 ? `<div class="p-12 text-center text-slate-400"><svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg><p class="text-sm">Tidak ada order ditemukan</p></div>` : ''}
+    `;
+  }
+}
+function openOrderForm() {
+  const { trips, customers } = state;
+  const modal = document.createElement('div');
+  modal.className = 'fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/40 p-0 md:p-4';
+  modal.id = 'order-form-modal';
+  modal.innerHTML = `
+    <div class="bg-white rounded-t-3xl md:rounded-3xl w-full md:max-w-lg max-h-[92vh] overflow-y-auto modal-enter">
+      <div class="sticky top-0 bg-white border-b border-slate-100 px-5 py-4 flex items-center justify-between">
+        <h2 class="font-heading font-bold text-navy-900">Input Order Manual</h2>
+        <button onclick="this.closest('.fixed').remove()" class="p-1.5 rounded-lg hover:bg-slate-100"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs font-medium text-slate-600 mb-1.5 block">Trip</label>
+            <select id="of-trip" onchange="recalcOrderForm()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+              ${trips.map(t => `<option value="${t.id}">${t.nama_trip}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="text-xs font-medium text-slate-600 mb-1.5 block">Customer</label>
+            <select id="of-customer" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+              ${customers.map(c => `<option value="${c.id}">${c.nama}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div><label class="text-xs font-medium text-slate-600 mb-1.5 block">Link Produk</label>
+          <input id="of-link" type="url" placeholder="https://shopee.sg/..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div><label class="text-xs font-medium text-slate-600 mb-1.5 block">Nama Produk</label>
+          <input id="of-nama" type="text" placeholder="Contoh: Nike Air Force 1 White" oninput="recalcOrderForm()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs font-medium text-slate-600 mb-1.5 block">Harga (<span id="of-cur">SGD</span>)</label>
+            <input id="of-harga" type="number" placeholder="0" oninput="recalcOrderForm()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div><label class="text-xs font-medium text-slate-600 mb-1.5 block">Qty</label>
+            <input id="of-qty" type="number" min="1" value="1" oninput="recalcOrderForm()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div><label class="text-xs font-medium text-slate-600 mb-1.5 block">Warna / Ukuran</label>
+          <input id="of-varian" type="text" placeholder="Contoh: Black / XL" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div><label class="text-xs font-medium text-slate-600 mb-1.5 block">Ongkir (Rp)</label>
+          <input id="of-ongkir" type="number" value="20000" oninput="recalcOrderForm()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div class="flex gap-4">
+          <label class="flex items-center gap-2 text-sm text-slate-700"><input id="of-ppn" type="checkbox" checked onchange="recalcOrderForm()" class="w-4 h-4 rounded accent-pink-500" />PPN 11%</label>
+          <label class="flex items-center gap-2 text-sm text-slate-700"><input id="of-asuransi" type="checkbox" onchange="recalcOrderForm()" class="w-4 h-4 rounded accent-pink-500" />Asuransi</label>
+        </div>
+        <div id="of-calc" class="bg-gradient-to-br from-pink-50 to-navy-50 rounded-2xl p-4 border border-pink-100"></div>
+      </div>
+      <div class="sticky bottom-0 bg-white border-t border-slate-100 px-5 py-4 flex gap-3">
+        <button onclick="this.closest('.fixed').remove()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-navy-900 font-medium text-sm hover:bg-slate-50">Batal</button>
+        <button onclick="submitOrderForm()" class="flex-1 py-2.5 rounded-xl bg-pink-500 text-white font-medium text-sm hover:bg-pink-600">Simpan Order</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  recalcOrderForm();
+}
+function recalcOrderForm() {
+  const m = $('#order-form-modal');
+  if (!m) return;
+  const tripId = $('#of-trip', m).value;
+  const trip = state.trips.find(t => t.id === tripId);
+  $('#of-cur', m).textContent = trip?.negara?.slice(0,3).toUpperCase() || 'SGD';
+  const harga = Number($('#of-harga', m).value) || 0;
+  const qty = Number($('#of-qty', m).value) || 1;
+  const ongkir = Number($('#of-ongkir', m).value) || 0;
+  const usePpn = $('#of-ppn', m).checked;
+  const useAsuransi = $('#of-asuransi', m).checked;
+  const c = calcOrder({ harga_luar: harga, qty, rate: trip?.rate||0, fee_persen: trip?.fee_persen||10, ongkir, usePpn, useAsuransi, asuransi_nominal: 0 });
+  $('#of-calc', m).innerHTML = `
+    <div class="flex items-center gap-2 mb-3"><svg class="w-4 h-4 text-pink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg><p class="text-xs font-medium text-navy-900">Hitungan Otomatis</p></div>
+    <div class="space-y-1.5 text-xs">
+      <div class="flex justify-between"><span class="text-slate-500">Harga ${harga} × Rate ${fmtRP(trip?.rate||0)}</span><span class="text-navy-900">${fmtRP(c.harga_idr)}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">× ${qty} qty</span><span class="text-navy-900">${fmtRP(c.subtotal_qty)}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Fee Jastip ${trip?.fee_persen}%</span><span class="text-navy-900">${fmtRP(c.fee)}</span></div>
+      ${usePpn ? `<div class="flex justify-between"><span class="text-slate-500">PPN 11%</span><span class="text-navy-900">${fmtRP(c.ppn)}</span></div>` : ''}
+      <div class="flex justify-between"><span class="text-slate-500">Ongkir</span><span class="text-navy-900">${fmtRP(c.ongkir)}</span></div>
+      <div class="border-t border-pink-200 pt-2 mt-2 flex justify-between font-bold"><span class="text-navy-900">Total</span><span class="text-navy-900">${fmtRP(c.total)}</span></div>
+      <div class="flex justify-between font-bold"><span class="text-pink-600">DP 50%</span><span class="text-pink-600">${fmtRP(c.dp)}</span></div>
+    </div>
+  `;
+}
+function submitOrderForm() {
+  const m = $('#order-form-modal');
+  const tripId = $('#of-trip', m).value;
+  const trip = state.trips.find(t => t.id === tripId);
+  const customer_id = $('#of-customer', m).value;
+  const link_produk = $('#of-link', m).value;
+  const nama_produk = $('#of-nama', m).value;
+  const harga_luar = Number($('#of-harga', m).value) || 0;
+  const qty = Number($('#of-qty', m).value) || 1;
+  const ongkir = Number($('#of-ongkir', m).value) || 0;
+  const usePpn = $('#of-ppn', m).checked;
+  const useAsuransi = $('#of-asuransi', m).checked;
+  const warna_ukuran = $('#of-varian', m).value;
+  
+  if (!nama_produk || harga_luar <= 0) {
+    showToast('Lengkapi nama produk & harga', 'error');
+    return;
+  }
+  const c = calcOrder({ harga_luar, qty, rate: trip.rate, fee_persen: trip.fee_persen, ongkir, usePpn, useAsuransi, asuransi_nominal:0 });
+  const orderNum = state.orders.length + 201;
+  const order = {
+    id: uid(), trip_id: tripId, customer_id, kode_order: `JST${orderNum}`, link_produk, nama_produk,
+    harga_luar, qty, rate: trip.rate, fee_persen: trip.fee_persen, fee: c.fee, ongkir: c.ongkir,
+    ppn: c.ppn, total: c.total, dp: c.dp, dp_lunas: false, status: 'po', resi: '',
+    catatan: '', warna_ukuran, created_at: new Date().toISOString()
+  };
+  state.orders.push(order);
+  saveStore();
+  m.remove();
+  renderOrdersList();
+  showToast('Order baru ditambahkan!', 'success');
+  
+  // Simulate WA
+  const cust = state.customers.find(c => c.id === customer_id);
+  if (cust) {
+    const tpl = state.waTemplates.find(t => t.key === 'po_diterima');
+    if (tpl) {
+      const msg = fillTemplate(tpl.template, {
+        nama: cust.nama, kode_order: order.kode_order, trip_nama: trip.nama_trip,
+        produk: nama_produk, total: fmtNum(c.total), dp: fmtNum(c.dp),
+        link_bayar: `${location.origin}${location.pathname}#/po/${trip.id}`
+      });
+      sendWA(cust.no_wa, msg);
+    }
+  }
+}
+function openOrderDetail(orderId) {
+  const order = state.orders.find(o => o.id === orderId);
+  const customer = state.customers.find(c => c.id === order.customer_id);
+  const trip = state.trips.find(t => t.id === order.trip_id);
+  const statuses = ['po','dp_lunas','dibeli','packing','dikirim','selesai'];
+  
+  const modal = document.createElement('div');
+  modal.className = 'fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/40 p-0 md:p-4';
+  modal.id = 'order-detail-modal';
+  modal.innerHTML = `
+    <div class="bg-white rounded-t-3xl md:rounded-3xl w-full md:max-w-lg max-h-[92vh] overflow-y-auto modal-enter">
+      <div class="sticky top-0 bg-white border-b border-slate-100 px-5 py-4 flex items-center justify-between">
+        <div><h2 class="font-heading font-bold text-navy-900">Order #${order.kode_order}</h2><p class="text-xs text-slate-500">${trip?.nama_trip}</p></div>
+        <button onclick="this.closest('.fixed').remove()" class="p-1.5 rounded-lg hover:bg-slate-100"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+          <p class="font-medium text-navy-900">${customer?.nama}</p>
+          <p class="text-xs text-slate-500 mt-0.5">${customer?.no_wa}</p>
+          ${customer?.alamat ? `<p class="text-xs text-slate-500">${customer.alamat}</p>` : ''}
+        </div>
+        <div class="space-y-2">
+          <div class="flex justify-between text-sm"><span class="text-slate-500">Produk</span><span class="text-navy-900 font-medium text-right max-w-[60%]">${order.nama_produk}</span></div>
+          <div class="flex justify-between text-sm"><span class="text-slate-500">Link</span><a href="${order.link_produk}" target="_blank" class="text-pink-500 text-xs underline truncate max-w-[60%]">${order.link_produk}</a></div>
+          <div class="flex justify-between text-sm"><span class="text-slate-500">Qty</span><span class="text-navy-900">${order.qty}</span></div>
+          ${order.warna_ukuran ? `<div class="flex justify-between text-sm"><span class="text-slate-500">Varian</span><span class="text-navy-900">${order.warna_ukuran}</span></div>` : ''}
+        </div>
+        <div class="bg-gradient-to-br from-pink-50 to-navy-50 rounded-2xl p-4 border border-pink-100">
+          <div class="space-y-1 text-xs">
+            <div class="flex justify-between"><span class="text-slate-500">Harga ${order.harga_luar} × Rate ${fmtRP(order.rate)}</span><span class="text-navy-900">${fmtRP(order.harga_luar * order.rate)}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Fee Jastip ${order.fee_persen}%</span><span class="text-navy-900">${fmtRP(order.fee)}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">PPN 11%</span><span class="text-navy-900">${fmtRP(order.ppn)}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Ongkir</span><span class="text-navy-900">${fmtRP(order.ongkir)}</span></div>
+            <div class="border-t border-pink-200 pt-2 mt-2 flex justify-between font-bold"><span class="text-navy-900">Total</span><span class="text-navy-900">${fmtRP(order.total)}</span></div>
+            <div class="flex justify-between font-bold"><span class="text-pink-600">DP 50%</span><span class="text-pink-600">${fmtRP(order.dp)}</span></div>
+          </div>
+        </div>
+        <div>
+          <p class="text-sm font-medium text-navy-900 mb-2">Status DP</p>
+          ${order.dp_lunas ? `<div class="bg-green-50 border border-green-200 rounded-xl p-3 text-sm text-green-700 flex items-center gap-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>DP Lunas</div>` : `<button onclick="verifyDP('${order.id}')" class="w-full py-2.5 rounded-xl bg-green-500 text-white font-medium text-sm hover:bg-green-600 flex items-center justify-center gap-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Verifikasi DP (1 Klik)</button>`}
+        </div>
+        <div>
+          <p class="text-sm font-medium text-navy-900 mb-2">Update Status Order</p>
+          <div class="flex flex-wrap gap-2" id="order-status-btns">
+            ${statuses.map(s => `
+              <button onclick="updateOrderStatus('${order.id}','${s}')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition ${order.status === s ? statusOrderColor(s) + ' ring-2 ring-offset-1 ring-pink-500' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}">${statusOrderLabel(s)}</button>
+            `).join('')}
+          </div>
+        </div>
+        ${order.status === 'dikirim' || order.resi ? `
+          <div>
+            <p class="text-sm font-medium text-navy-900 mb-2">No Resi</p>
+            <div class="flex gap-2">
+              <input id="of-resi" type="text" value="${order.resi}" placeholder="JNE1234567890" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <button onclick="updateResi('${order.id}')" class="px-4 py-2.5 rounded-xl bg-navy-900 text-white text-sm font-medium hover:bg-navy-800">Simpan</button>
+            </div>
+          </div>
+        ` : ''}
+        <div class="flex gap-2">
+          <button onclick="openTracking('${order.kode_order}')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-navy-900 font-medium text-sm hover:bg-slate-200">Lihat Tracking</button>
+          <button onclick="sendWAStatus('${order.id}')" class="flex-1 py-2.5 rounded-xl bg-green-500 text-white font-medium text-sm hover:bg-green-600 flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+            Kirim WA
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+function verifyDP(orderId) {
+  const order = state.orders.find(o => o.id === orderId);
+  order.dp_lunas = true;
+  order.status = 'dp_lunas';
+  saveStore();
+  $('#order-detail-modal')?.remove();
+  renderOrdersList();
+  showToast('DP terverifikasi!', 'success');
+  
+  // Send WA
+  const cust = state.customers.find(c => c.id === order.customer_id);
+  const trip = state.trips.find(t => t.id === order.trip_id);
+  const tpl = state.waTemplates.find(t => t.key === 'dp_lunas');
+  if (tpl && cust) {
+    const msg = fillTemplate(tpl.template, { nama: cust.nama, kode_order: order.kode_order, trip_nama: trip.nama_trip });
+    sendWA(cust.no_wa, msg);
+  }
+}
+function updateOrderStatus(orderId, status) {
+  const order = state.orders.find(o => o.id === orderId);
+  order.status = status;
+  saveStore();
+  $('#order-detail-modal')?.remove();
+  renderOrdersList();
+  showToast(`Status: ${statusOrderLabel(status)}`, 'success');
+  
+  // Send WA on certain status
+  const cust = state.customers.find(c => c.id === order.customer_id);
+  const trip = state.trips.find(t => t.id === order.trip_id);
+  if (cust && trip) {
+    let tplKey = '';
+    if (status === 'dibeli') tplKey = 'barang_dibeli';
+    else if (status === 'dikirim') tplKey = 'resi_keluar';
+    if (tplKey) {
+      const tpl = state.waTemplates.find(t => t.key === tplKey);
+      if (tpl) {
+        const msg = fillTemplate(tpl.template, {
+          nama: cust.nama, kode_order: order.kode_order, produk: order.nama_produk,
+          negara: trip.negara, trip_nama: trip.nama_trip, resi: order.resi,
+          link_tracking: `${location.origin}${location.pathname}#tracking?kode=${order.kode_order}`,
+          link_resi: `https://www.jne.co.id/id/tracking/trace/${order.resi}`
+        });
+        sendWA(cust.no_wa, msg);
+      }
+    }
+  }
+}
+function updateResi(orderId) {
+  const order = state.orders.find(o => o.id === orderId);
+  const m = $('#order-detail-modal');
+  const resi = $('#of-resi', m).value;
+  order.resi = resi;
+  order.status = 'dikirim';
+  saveStore();
+  $('#order-detail-modal')?.remove();
+  renderOrdersList();
+  showToast('Resi disimpan!', 'success');
+}
+function sendWAStatus(orderId) {
+  const order = state.orders.find(o => o.id === orderId);
+  const cust = state.customers.find(c => c.id === order.customer_id);
+  if (cust) {
+    sendWA(cust.no_wa, `Hai Kak ${cust.nama},\n\nStatus order #${order.kode_order}: ${statusOrderLabel(order.status)}\n\nCek tracking: ${location.origin}${location.pathname}#tracking?kode=${order.kode_order}`);
+  }
+}
+function openTracking(kode) {
+  $('#order-detail-modal')?.remove();
+  goto('tracking?kode=' + kode);
+}
+
+/* ============================================================
+   TRACKING PAGE (Internal - list + public tracking)
+   ============================================================ */
+function renderTrackingPage(c) {
+  const { orders, customers, trips } = state;
+  c.innerHTML = `
+    <div class="space-y-6">
+      <div>
+        <h1 class="font-heading text-2xl font-bold text-navy-900">Tracking</h1>
+        <p class="text-sm text-slate-500 mt-1">Cek status semua order & link tracking public</p>
+      </div>
+      <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100">
+        <div class="flex items-center gap-2 mb-3">
+          <svg class="w-5 h-5 text-pink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <h3 class="font-heading font-semibold text-navy-900">Cari Order by Kode</h3>
+        </div>
+        <div class="flex gap-2">
+          <input id="track-search" type="text" placeholder="Contoh: JST101" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm" onkeyup="if(event.key==='Enter')searchTracking()" />
+          <button onclick="searchTracking()" class="px-4 py-2.5 rounded-xl bg-navy-900 text-white text-sm font-medium hover:bg-navy-800">Cek</button>
+        </div>
+        <div id="track-result" class="mt-4"></div>
+      </div>
+      <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100">
+        <h3 class="font-heading font-semibold text-navy-900 mb-3">Semua Order</h3>
+        <div class="space-y-2 max-h-96 overflow-y-auto">
+          ${orders.map(order => {
+            const cust = customers.find(c => c.id === order.customer_id);
+            const trip = trips.find(t => t.id === order.trip_id);
+            return `<div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer" onclick="goto('tracking?kode=${order.kode_order}')">
+              <div class="min-w-0">
+                <p class="font-mono text-xs text-pink-600">#${order.kode_order}</p>
+                <p class="text-sm font-medium text-navy-900 truncate">${order.nama_produk}</p>
+                <p class="text-xs text-slate-500">${cust?.nama} · ${trip?.nama_trip}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium border flex-shrink-0 ${statusOrderColor(order.status)}">${statusOrderLabel(order.status)}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+function searchTracking() {
+  const kode = $('#track-search').value.trim().toUpperCase();
+  const result = $('#track-result');
+  if (!kode) { result.innerHTML = ''; return; }
+  const order = state.orders.find(o => o.kode_order.toUpperCase() === kode);
+  if (!order) {
+    result.innerHTML = `<div class="p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600">Order #${kode} tidak ditemukan</div>`;
+    return;
+  }
+  renderTrackingDetail(result, order);
+}
+function renderTrackingDetail(container, order) {
+  const customer = state.customers.find(c => c.id === order.customer_id);
+  const trip = state.trips.find(t => t.id === order.trip_id);
+  const steps = ['po','dp_lunas','dibeli','packing','dikirim','selesai'];
+  const currentStep = statusOrderStep(order.status);
+  
+  container.innerHTML = `
+    <div class="bg-gradient-to-br from-pink-50 to-navy-50 rounded-2xl p-5 border border-pink-100">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <p class="font-mono text-xs text-pink-600">#${order.kode_order}</p>
+          <p class="font-heading font-bold text-navy-900">${order.nama_produk}</p>
+          <p class="text-xs text-slate-500">${customer?.nama} · ${trip?.nama_trip}</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-xs font-medium border ${statusOrderColor(order.status)}">${statusOrderLabel(order.status)}</span>
+      </div>
+      <div class="space-y-3">
+        ${steps.map((s, i) => {
+          const done = i <= currentStep;
+          return `
+            <div class="flex items-center gap-3">
+              <div class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 ${done ? 'bg-green-500 text-white' : 'bg-slate-200 text-slate-400'}">
+                ${done ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>' : (i+1)}
+              </div>
+              <div class="flex-1 ${i < steps.length-1 ? 'border-l-2 ' + (i < currentStep ? 'border-green-500' : 'border-slate-200') + ' pl-3 pb-3' : ''}">
+                <p class="text-sm font-medium ${done ? 'text-navy-900' : 'text-slate-400'}">${statusOrderLabel(s)}</p>
+                ${s === 'dikirim' && order.resi ? `<p class="text-xs text-pink-600 mt-0.5">Resi: ${order.resi}</p>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+      ${order.resi ? `<a href="https://www.jne.co.id/id/tracking/trace/${order.resi}" target="_blank" class="mt-4 w-full py-2.5 rounded-xl bg-navy-900 text-white font-medium text-sm hover:bg-navy-800 flex items-center justify-center gap-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>Lacak Resi</a>` : ''}
+    </div>
+  `;
+}
+
+function renderPublicTracking(app, queryStr) {
+  const params = new URLSearchParams(queryStr);
+  const kode = params.get('kode') || '';
+  const order = state.orders.find(o => o.kode_order.toUpperCase() === kode.toUpperCase());
+  
+  app.innerHTML = `
+    <div class="min-h-screen bg-gradient-to-br from-pink-50 to-white">
+      <header class="bg-white border-b border-slate-200">
+        <div class="max-w-2xl mx-auto px-4 h-16 flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl gradient-pink-navy flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+          </div>
+          <span class="font-heading font-bold text-lg text-navy-900">Jastip<span class="text-pink-500">Ku</span></span>
+        </div>
+      </header>
+      <main class="max-w-2xl mx-auto px-4 py-8">
+        <div class="text-center mb-6">
+          <h1 class="font-heading text-2xl font-bold text-navy-900">Lacak Order Kamu</h1>
+          <p class="text-sm text-slate-500 mt-1">Masukkan kode order untuk cek status barang</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100 mb-6">
+          <div class="flex gap-2">
+            <input id="pub-track-input" type="text" placeholder="Contoh: JST101" value="${kode}" class="flex-1 px-4 py-3 rounded-xl border border-slate-200 text-sm" onkeyup="if(event.key==='Enter')pubTrack()" />
+            <button onclick="pubTrack()" class="px-6 py-3 rounded-xl bg-pink-500 text-white font-medium text-sm hover:bg-pink-600">Cek</button>
+          </div>
+        </div>
+        <div id="pub-track-result">
+          ${order ? '' : '<div class="text-center text-slate-400 text-sm mt-12">Belum ada order dicek. Masukkan kode order di atas.</div>'}
+        </div>
+      </main>
+    </div>
+  `;
+  if (order) {
+    renderTrackingDetail($('#pub-track-result'), order);
+  }
+}
+function pubTrack() {
+  const kode = $('#pub-track-input').value.trim();
+  if (!kode) return;
+  goto('tracking?kode=' + kode);
+}
+
+/* ============================================================
+   KEUANGAN PAGE
+   ============================================================ */
+function renderKeuanganPage(c) {
+  const { trips, orders, customers } = state;
+  
+  // Calc kalkulator
+  c.innerHTML = `
+    <div class="space-y-6">
+      <div>
+        <h1 class="font-heading text-2xl font-bold text-navy-900">Keuangan</h1>
+        <p class="text-sm text-slate-500 mt-1">Kalkulator harga, laporan per trip, & rekap piutang</p>
+      </div>
+      
+      <!-- Kalkulator -->
+      <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-8 h-8 rounded-lg bg-pink-100 flex items-center justify-center"><svg class="w-4 h-4 text-pink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg></div>
+          <h3 class="font-heading font-semibold text-navy-900">Kalkulator Harga</h3>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
+          <div><label class="text-xs text-slate-500 mb-1 block">Trip</label>
+            <select id="calc-trip" onchange="recalcKalkulator()" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm">
+              ${trips.map(t => `<option value="${t.id}">${t.nama_trip}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="text-xs text-slate-500 mb-1 block">Harga (Luar)</label>
+            <input id="calc-harga" type="number" placeholder="50" value="50" oninput="recalcKalkulator()" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+          </div>
+          <div><label class="text-xs text-slate-500 mb-1 block">Qty</label>
+            <input id="calc-qty" type="number" min="1" value="1" oninput="recalcKalkulator()" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+          </div>
+          <div><label class="text-xs text-slate-500 mb-1 block">Ongkir (Rp)</label>
+            <input id="calc-ongkir" type="number" value="20000" oninput="recalcKalkulator()" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+          </div>
+          <div><label class="text-xs text-slate-500 mb-1 block">PPN 11%</label>
+            <select id="calc-ppn" onchange="recalcKalkulator()" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"><option value="1" selected>Ya</option><option value="0">Tidak</option></select>
+          </div>
+          <div><label class="text-xs text-slate-500 mb-1 block">Asuransi</label>
+            <select id="calc-asuransi" onchange="recalcKalkulator()" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"><option value="0" selected>Tidak</option><option value="50000">Rp 50rb</option></select>
+          </div>
+        </div>
+        <div id="calc-result" class="bg-gradient-to-br from-pink-50 to-navy-50 rounded-2xl p-4 border border-pink-100"></div>
+      </div>
+      
+      <!-- Laporan per Trip -->
+      <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100">
+        <h3 class="font-heading font-semibold text-navy-900 mb-4">Laporan per Trip</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead><tr class="text-left text-xs text-slate-400 border-b border-slate-100">
+              <th class="pb-2 font-medium">Trip</th><th class="pb-2 font-medium text-right">Penjualan</th><th class="pb-2 font-medium text-right">Modal</th><th class="pb-2 font-medium text-right">Fee</th><th class="pb-2 font-medium text-right">Ongkir</th><th class="pb-2 font-medium text-right">Laba Bersih</th>
+            </tr></thead>
+            <tbody>
+              ${trips.map(trip => {
+                const ords = orders.filter(o => o.trip_id === trip.id);
+                const penjualan = ords.reduce((s,o) => s+o.total, 0);
+                const modal = ords.reduce((s,o) => s+(o.harga_luar*o.rate*o.qty), 0);
+                const fee = ords.reduce((s,o) => s+o.fee, 0);
+                const ongkir = ords.reduce((s,o) => s+o.ongkir, 0);
+                const laba = fee + ongkir;
+                return `<tr class="border-b border-slate-50">
+                  <td class="py-2 text-navy-900 text-xs">${trip.nama_trip}</td>
+                  <td class="py-2 text-right text-navy-900 text-xs">${fmtRP(penjualan)}</td>
+                  <td class="py-2 text-right text-slate-500 text-xs">${fmtRP(modal)}</td>
+                  <td class="py-2 text-right text-pink-600 text-xs">${fmtRP(fee)}</td>
+                  <td class="py-2 text-right text-slate-500 text-xs">${fmtRP(ongkir)}</td>
+                  <td class="py-2 text-right font-bold text-green-600 text-xs">${fmtRP(laba)}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- Rekap Piutang -->
+      <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-heading font-semibold text-navy-900">Rekap Piutang (Belum Lunas DP)</h3>
+          <button onclick="exportExcel()" class="px-3 py-1.5 bg-green-500 text-white text-xs rounded-lg font-medium hover:bg-green-600 flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Export Excel
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead><tr class="text-left text-xs text-slate-400 border-b border-slate-100">
+              <th class="pb-2 font-medium">Kode</th><th class="pb-2 font-medium">Customer</th><th class="pb-2 font-medium">Produk</th><th class="pb-2 font-medium text-right">DP</th><th class="pb-2"></th>
+            </tr></thead>
+            <tbody>
+              ${orders.filter(o => !o.dp_lunas).map(o => {
+                const cust = customers.find(c => c.id === o.customer_id);
+                return `<tr class="border-b border-slate-50">
+                  <td class="py-2 font-mono text-xs text-pink-600">#${o.kode_order}</td>
+                  <td class="py-2 text-navy-900">${cust?.nama}</td>
+                  <td class="py-2 text-slate-600 max-w-[180px] truncate text-xs">${o.nama_produk}</td>
+                  <td class="py-2 text-right font-medium text-red-600">${fmtRP(o.dp)}</td>
+                  <td class="py-2 text-right"><button onclick="tagihDP('${o.id}')" class="text-xs px-2 py-1 bg-green-500 text-white rounded-lg hover:bg-green-600">Tagih WA</button></td>
+                </tr>`;
+              }).join('')}
+              ${orders.filter(o => !o.dp_lunas).length === 0 ? '<tr><td colspan="5" class="py-4 text-center text-slate-400 text-sm">Semua DP lunas 🎉</td></tr>' : ''}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+  recalcKalkulator();
+}
+function recalcKalkulator() {
+  const tripId = $('#calc-trip')?.value;
+  if (!tripId) return;
+  const trip = state.trips.find(t => t.id === tripId);
+  const harga = Number($('#calc-harga').value) || 0;
+  const qty = Number($('#calc-qty').value) || 1;
+  const ongkir = Number($('#calc-ongkir').value) || 0;
+  const usePpn = $('#calc-ppn').value === '1';
+  const asuransi = Number($('#calc-asuransi').value) || 0;
+  const useAsuransi = asuransi > 0;
+  const c = calcOrder({ harga_luar: harga, qty, rate: trip.rate, fee_persen: trip.fee_persen, ongkir, usePpn, useAsuransi, asuransi_nominal: asuransi });
+  $('#calc-result').innerHTML = `
+    <div class="space-y-1.5 text-xs">
+      <div class="flex justify-between"><span class="text-slate-500">Harga ${harga} × Rate ${fmtRP(trip.rate)} × ${qty} qty</span><span class="text-navy-900">${fmtRP(c.subtotal_qty)}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Fee Jastip ${trip.fee_persen}%</span><span class="text-navy-900">${fmtRP(c.fee)}</span></div>
+      ${usePpn ? `<div class="flex justify-between"><span class="text-slate-500">PPN 11%</span><span class="text-navy-900">${fmtRP(c.ppn)}</span></div>` : ''}
+      ${useAsuransi ? `<div class="flex justify-between"><span class="text-slate-500">Asuransi</span><span class="text-navy-900">${fmtRP(asuransi)}</span></div>` : ''}
+      <div class="flex justify-between"><span class="text-slate-500">Ongkir</span><span class="text-navy-900">${fmtRP(c.ongkir)}</span></div>
+      <div class="border-t border-pink-200 pt-2 mt-2 flex justify-between font-bold text-base"><span class="text-navy-900">Total Bayar</span><span class="text-navy-900">${fmtRP(c.total)}</span></div>
+      <div class="flex justify-between font-medium"><span class="text-pink-600">DP 50% (Lock PO)</span><span class="text-pink-600">${fmtRP(c.dp)}</span></div>
+      <div class="flex justify-between font-medium"><span class="text-slate-500">Pelunasan</span><span class="text-slate-500">${fmtRP(c.pelunasan)}</span></div>
+    </div>
+  `;
+}
+function exportExcel() {
+  const { orders, customers, trips } = state;
+  let csv = 'Kode Order,Customer,Trip,Produk,Qty,Harga Luar,Rate,Fee,Ongkir,PPN,Total,DP,DP Lunas,Status,Resi\n';
+  orders.forEach(o => {
+    const cust = customers.find(c => c.id === o.customer_id);
+    const trip = trips.find(t => t.id === o.trip_id);
+    csv += `${o.kode_order},${cust?.nama || ''},${trip?.nama_trip || ''},${o.nama_produk},${o.qty},${o.harga_luar},${o.rate},${o.fee},${o.ongkir},${o.ppn},${o.total},${o.dp},${o.dp_lunas ? 'Lunas' : 'Belum'},${statusOrderLabel(o.status)},${o.resi}\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'jastipku-rekap-order.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Export berhasil!', 'success');
+}
+
+/* ============================================================
+   CUSTOMERS PAGE
+   ============================================================ */
+function renderCustomersPage(c) {
+  const { customers, orders, trips } = state;
+  c.innerHTML = `
+    <div class="space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="font-heading text-2xl font-bold text-navy-900">Customer</h1>
+          <p class="text-sm text-slate-500 mt-1">${customers.length} customer terdaftar</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="openBlastWA()" class="px-4 py-2.5 bg-green-500 text-white rounded-xl font-medium text-sm hover:bg-green-600 transition flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+            <span class="hidden sm:inline">Blast WA</span>
+          </button>
+          <button onclick="openCustomerForm()" class="px-4 py-2.5 bg-pink-500 text-white rounded-xl font-medium text-sm hover:bg-pink-600 transition flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span class="hidden sm:inline">Customer Baru</span>
+          </button>
+        </div>
+      </div>
+      
+      <!-- WA Template Editor -->
+      <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center"><svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9
